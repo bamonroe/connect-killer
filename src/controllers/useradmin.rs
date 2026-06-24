@@ -391,7 +391,7 @@ pub async fn logout() -> impl IntoResponse {
     // Expire the jwt cookie
     headers.insert(
         header::SET_COOKIE,
-        HeaderValue::from_static("jwt=; Path=/; HttpOnly; Secure; Max-Age=0; SameSite=Lax;")
+        HeaderValue::from_static("jwt=; Path=/; HttpOnly; Max-Age=0; SameSite=Lax;")
     );
     // Redirect to login page
     (StatusCode::FOUND, headers, Redirect::to("/login"))

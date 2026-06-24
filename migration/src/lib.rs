@@ -34,9 +34,11 @@ impl MigratorTrait for Migrator {
             //Box::new(m20240522_001958_add_route_miles::Migration),
             //Box::new(m20240522_001958_add_segment_miles::Migration),
             Box::new(m20240622_195829_anonlogs::Migration),
-            Box::new(m20240826_165428_add_devices_storage::Migration),
+            // redundant on SQLite (ServerStorage already in devices CREATE); add_column_if_not_exists is a no-op only on Postgres
+            // Box::new(m20240826_165428_add_devices_storage::Migration),
             //Box::new(m20240831_002142_add_users_locations::Migration),
-            Box::new(m20240831_010827_add_devices_locations::Migration),
+            // redundant on SQLite (Locations already in devices CREATE)
+            // Box::new(m20240831_010827_add_devices_locations::Migration),
             Box::new(m20240831_053056_device_msg_queues::Migration),
             Box::new(m20250706_165202_add_firehose_to_devices::Migration),
         ]

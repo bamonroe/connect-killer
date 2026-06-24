@@ -4,6 +4,3 @@
 [submodule "frontend"]
 	path = frontend
 	url = https://github.com/MoreTore/connect.git
-[submodule "openpilot"]
-	path = openpilot
-	url = https://github.com/MoreTore/openpilot.git

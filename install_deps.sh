@@ -1,22 +1,18 @@
-wget -qO- https://get.pnpm.io/install.sh | sh -
+#!/usr/bin/env bash
+set -e
+
+# Install nvm + Node 20
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
-
-export NVM_DIR="$([ -z "${XDG_CONFIG_HOME-}" ] && printf %s "${HOME}/.nvm" || printf %s "${XDG_CONFIG_HOME}/nvm")"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
 nvm install 20
+nvm use 20
 
-export PATH="$PATH:$HOME/.local/share/pnpm"
-export PNPM_HOME="$HOME/.local/share/pnpm"
-export PATH="$PNPM_HOME:$PATH"
+# Install pnpm via npm (reliable in-container; avoids the get.pnpm.io PATH issue)
+npm install -g pnpm
+pnpm --version
 
-# Verify pnpm installation
-if command -v pnpm >/dev/null; then
-    echo "pnpm has been successfully installed and is available."
-else
-    echo "There was a problem adding pnpm to the PATH. Please check the installation."
-    exit 1  # Exit if pnpm isn't available
-fi
-
+# Build the frontend
 cd frontend
 pnpm install
 pnpm build:production

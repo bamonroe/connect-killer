@@ -46,9 +46,11 @@ server:
       # Duration time in milliseconds.
       timeout: 5000
     cors:
-      enable: false
+      enable: true
       allow_origins:
         - https://useradmin.konik.ai
+        - http://konik.bam
+        - http://konik-api.bam
       allow_headers:
         - Authorization
         - Content-Type

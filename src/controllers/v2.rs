@@ -216,7 +216,7 @@ async fn github_redirect_handler(
         let redirect_url = if service_url.starts_with("localhost") {
             format!("http://{}/auth/?provider=h&code={}", service_url, params.code) // handle openpilot tools auth
         } else {
-            format!("https://{}/v2/auth/?provider=h&code={}", service_url, params.code)
+            format!("http://{}/v2/auth/?provider=h&code={}", service_url, params.code)
         };
 
 
@@ -254,6 +254,7 @@ async fn get_auth( // use for useradmin
             ("client_id", env::var("GITHUB_CLIENT").expect("GITHUB_CLIENT must be set")),
             ("client_secret", env::var("GITHUB_SECRET").expect("GITHUB_SECRET must be set")),
             ("code", params.code),
+            ("redirect_uri", env::var("GITHUB_REDIRECT_URI").unwrap_or_else(|_| "http://konik-api.bam/v2/auth/h/redirect/".to_string())),
         ])
         .send().await;
 
@@ -265,7 +266,14 @@ async fn get_auth( // use for useradmin
         }
     };
 
-    let token_response: GithubTokenResponse = response.json().await.map_err(|_| StatusCode::INTERNAL_SERVER_ERROR).unwrap();
+    let raw_token_body = response.text().await.unwrap_or_default();
+    let token_response: GithubTokenResponse = match serde_json::from_str(&raw_token_body) {
+        Ok(t) => t,
+        Err(e) => {
+            tracing::error!("github token exchange failed: {} | body: {}", e, raw_token_body);
+            return format::json("github token exchange failed");
+        }
+    };
 
     let user_response = client
         .get("https://api.github.com/user")
@@ -307,7 +315,7 @@ async fn get_auth( // use for useradmin
     let mut headers = HeaderMap::new();
     headers.insert(
         header::SET_COOKIE,
-        format!("jwt={}; Path=/; HttpOnly; Secure; Domain=.konik.ai;", token).parse().unwrap(),
+        format!("jwt={}; Path=/; HttpOnly; SameSite=Lax;", token).parse().unwrap(),
     );
 
     // Construct the redirect response manually
@@ -336,6 +344,7 @@ async fn post_auth( // used for portal
             ("client_id", env::var("GITHUB_CLIENT").expect("GITHUB_CLIENT must be set")),
             ("client_secret", env::var("GITHUB_SECRET").expect("GITHUB_SECRET must be set")),
             ("code", params.code),
+            ("redirect_uri", env::var("GITHUB_REDIRECT_URI").unwrap_or_else(|_| "http://konik-api.bam/v2/auth/h/redirect/".to_string())),
         ])
         .send().await;
 
@@ -347,7 +356,14 @@ async fn post_auth( // used for portal
         }
     };
 
-    let token_response: GithubTokenResponse = response.json().await.map_err(|_| StatusCode::INTERNAL_SERVER_ERROR).unwrap();
+    let raw_token_body = response.text().await.unwrap_or_default();
+    let token_response: GithubTokenResponse = match serde_json::from_str(&raw_token_body) {
+        Ok(t) => t,
+        Err(e) => {
+            tracing::error!("github token exchange failed: {} | body: {}", e, raw_token_body);
+            return format::json("github token exchange failed");
+        }
+    };
 
     let user_response = client
         .get("https://api.github.com/user")
